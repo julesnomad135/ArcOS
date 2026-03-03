@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arc Score — Onboarding Audit</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0b0c0e;
+    --surface: #111318;
+    --surface2: #181b22;
+    --border: #1f2330;
+    --accent: #e8c547;
+    --accent-dim: rgba(232, 197, 71, 0.12);
+    --accent-glow: rgba(232, 197, 71, 0.25);
+    --text: #e8e9ed;
+    --text-muted: #5a5f72;
+    --text-dim: #8b909f;
+    --red: #e05252;
+    --green: #52c078;
+    --blue: #5287e0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(232,197,71,0.06) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.012) 39px, rgba(255,255,255,0.012) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.012) 39px, rgba(255,255,255,0.012) 40px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 680px;
+    padding: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .logo span {
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+  }
+
+  /* PROGRESS BAR */
+  .progress-track {
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.1s ease forwards;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 1px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-align: right;
+    margin-top: 8px;
+  }
+
+  /* QUESTION CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s ease forwards;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-dim), transparent);
+  }
+
+  .q-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .q-number::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .q-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    line-height: 1.35;
+    color: var(--text);
+    margin-bottom: 32px;
+    font-style: normal;
+  }
+
+  .q-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+  }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    background: transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-dim);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+
+  .option:hover {
+    border-color: rgba(232, 197, 71, 0.35);
+  }
+
+  .option:hover::before {
+    opacity: 1;
+  }
+
+  .option.selected {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  .option.selected .opt-radio {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .option.selected .opt-radio::after {
+    opacity: 1;
+  }
+
+  .opt-radio {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.18s ease;
+  }
+
+  .opt-radio::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 7px; height: 7px;
+    background: var(--bg);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+
+  .opt-label {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.4;
+    transition: color 0.18s ease;
+    position: relative;
+  }
+
+  .option.selected .opt-label {
+    color: var(--text);
+  }
+
+  /* NAV BUTTONS */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.3s ease forwards;
+  }
+
+  .btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s ease;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    color: var(--text-dim);
+    border-color: rgba(255,255,255,0.12);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0b0c0e;
+    font-weight: 500;
+  }
+
+  .btn-primary:hover {
+    background: #f0d05a;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .btn-primary:disabled:hover {
+    background: var(--accent);
+  }
+
+  /* SCREEN TRANSITIONS */
+  .screen {
+    display: none;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .screen.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* INTRO SCREEN */
+  .intro-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.1s ease forwards;
+  }
+
+  .intro-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s ease forwards;
+  }
+
+  .intro-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .intro-desc {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 36px;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.3s ease forwards;
+  }
+
+  .intro-meta {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.4s ease forwards;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .meta-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+
+  .intro-btn-wrap {
+    opacity: 0;
+    animation: fadeUp 0.6s 0.5s ease forwards;
+  }
+
+  /* RESULT SCREEN */
+  .result-screen {
+    text-align: center;
+  }
+
+  .score-ring-wrap {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 32px;
+  }
+
+  .score-ring {
+    transform: rotate(-90deg);
+  }
+
+  .ring-bg {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 4;
+  }
+
+  .ring-fill {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 502;
+    stroke-dashoffset: 502;
+    transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+
+  .score-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 56px;
+    font-weight: 500;
+    line-height: 1;
+    transition: color 0.5s ease;
+  }
+
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .result-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    margin-bottom: 10px;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.5s ease forwards;
+  }
+
+  .result-subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.6s ease forwards;
+  }
+
+  /* FIXES */
+  .fixes-heading {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    text-align: left;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.7s ease forwards;
+  }
+
+  .fixes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .fix-item {
+    display: flex;
+    gap: 14px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: border-color 0.2s ease;
+  }
+
+  .fix-item:hover {
+    border-color: rgba(232,197,71,0.2);
+  }
+
+  .fix-icon {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+
+  .fix-text {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    line-height: 1.55;
+    font-weight: 300;
+  }
+
+  .fix-text strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .result-footer {
+    margin-top: 32px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.5s 1.5s ease forwards;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-enter {
+    animation: fadeUp 0.35s ease forwards;
+  }
+
+  .q-exit {
+    animation: fadeDown 0.25s ease forwards;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-10px); }
+  }
+
+  /* Score color states */
+  .score-poor { color: var(--red); }
+  .score-fair { color: #e07f30; }
+  .score-good { color: #5a9ee0; }
+  .score-great { color: var(--green); }
+
+  .ring-poor { stroke: var(--red); }
+  .ring-fair { stroke: #e07f30; }
+  .ring-good { stroke: #5a9ee0; }
+  .ring-great { stroke: var(--green); }
+
+  @media (max-width: 540px) {
+    .card { padding: 28px 24px; }
+    .intro-title { font-size: 34px; }
+    .q-text { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- INTRO -->
+  <div id="screen-intro" class="screen active">
+    <div class="header">
+      <div class="logo">Arc<span> / Onboarding</span></div>
+      <div class="badge">Audit v1.0</div>
+    </div>
+    <p class="intro-eyebrow">Free Diagnostic Tool</p>
+    <h1 class="intro-title">How strong is your<br><em>onboarding arc?</em></h1>
+    <p class="intro-desc">10 questions. 60 seconds. Get your Arc Score — a diagnostic rating of your SaaS onboarding experience — plus 5 prioritised fixes to reduce churn and increase activation.</p>
+    <div class="intro-meta">
+      <div class="meta-item"><div class="meta-dot"></div>10 questions</div>
+      <div class="meta-item"><div class="meta-dot"></div>~60 seconds</div>
+      <div class="meta-item"><div class="meta-dot"></div>Score out of 100</div>
+    </div>
+    <div class="intro-btn-wrap">
+      <button class="btn btn-primary" onclick="startAudit()">Begin Audit →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="screen">
+    <div class="header">
+      <div class="logo">Arc<span> / Audit</span></div>
+      <div class="badge" id="q-counter">Q1 of 10</div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:10%"></div>
+    </div>
+    <p class="progress-label" id="progress-label">1 / 10</p>
+
+    <div class="card" id="question-card">
+      <div class="q-number" id="q-num">Question 01</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="q-options"></div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" id="btn-back" onclick="prevQuestion()">← Back</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="screen result-screen">
+    <div class="header" style="opacity:1;animation:none;">
+      <div class="logo">Arc<span> / Score</span></div>
+      <div class="badge" id="score-badge">—</div>
+    </div>
+
+    <div class="score-ring-wrap">
+      <svg class="score-ring" viewBox="0 0 180 180" width="180" height="180">
+        <circle class="ring-bg" cx="90" cy="90" r="80"/>
+        <circle class="ring-fill" id="ring-fill" cx="90" cy="90" r="80"/>
+      </svg>
+      <div class="score-inner">
+        <div class="score-number" id="score-display">0</div>
+        <div class="score-label">Arc Score</div>
+      </div>
+    </div>
+
+    <h2 class="result-title" id="result-title">—</h2>
+    <p class="result-subtitle" id="result-subtitle">—</p>
+
+    <p class="fixes-heading">Top 5 improvements</p>
+    <div class="fixes-list" id="fixes-list"></div>
+
+    <div class="result-footer">
+      <button class="btn btn-ghost" onclick="restartAudit()">Retake Audit</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    id: 'time_to_value',
+    text: 'How long does it take a new user to experience their first "aha moment"?',
+    sub: 'The point where value is undeniably felt.',
+    options: [
+      { label: 'Under 5 minutes', score: 10 },
+      { label: '5 – 30 minutes', score: 7 },
+      { label: '30 mins – a few hours', score: 4 },
+      { label: 'Days or more (or unknown)', score: 0 },
+    ]
+  },
+  {
+    id: 'signup_steps',
+    text: 'How many steps does your signup flow have before a user reaches your product?',
+    sub: 'Include email, password, profile setup, verification.',
+    options: [
+      { label: '1–3 steps', score: 10 },
+      { label: '4–5 steps', score: 7 },
+      { label: '6–8 steps', score: 3 },
+      { label: '9+ steps, or I don\'t know', score: 0 },
+    ]
+  },
+  {
+    id: 'checklist',
+    text: 'Do you have an in-app onboarding checklist that guides new users?',
+    sub: 'A structured list of actions to complete during setup.',
+    options: [
+      { label: 'Yes, with progress tracking', score: 10 },
+      { label: 'Yes, but it\'s basic', score: 6 },
+      { label: 'No, but we have tooltips/tours', score: 3 },
+      { label: 'No checklist at all', score: 0 },
+    ]
+  },
+  {
+    id: 'email_sequences',
+    text: 'Do you send automated onboarding email sequences to new signups?',
+    sub: 'Behaviour-triggered or time-based email nurtures.',
+    options: [
+      { label: 'Yes, behaviour-triggered + personalised', score: 10 },
+      { label: 'Yes, time-based drip sequence', score: 6 },
+      { label: 'Just a single welcome email', score: 2 },
+      { label: 'No onboarding emails', score: 0 },
+    ]
+  },
+  {
+    id: 'empty_states',
+    text: 'How do you handle empty states (when a user first logs in with no data)?',
+    sub: 'What new users see before they\'ve done anything.',
+    options: [
+      { label: 'Rich templates, sample data, or guided prompts', score: 10 },
+      { label: 'Clear call-to-action with explanation', score: 7 },
+      { label: 'Generic "Get started" button', score: 3 },
+      { label: 'Blank / nothing helpful', score: 0 },
+    ]
+  },
+  {
+    id: 'activation_tracking',
+    text: 'Do you track a defined "activation event" and monitor its completion rate?',
+    sub: 'A specific action that predicts long-term retention.',
+    options: [
+      { label: 'Yes, defined and monitored weekly', score: 10 },
+      { label: 'Yes, defined but rarely reviewed', score: 5 },
+      { label: 'No defined event, just general analytics', score: 2 },
+      { label: 'We don\'t track onboarding metrics', score: 0 },
+    ]
+  },
+  {
+    id: 'drop_off',
+    text: 'Can you identify where users drop off during onboarding?',
+    sub: 'Step-by-step funnel visibility.',
+    options: [
+      { label: 'Yes, per-step funnel with alerts', score: 10 },
+      { label: 'Yes, roughly via analytics', score: 6 },
+      { label: 'We can guess, but no hard data', score: 2 },
+      { label: 'No visibility at all', score: 0 },
+    ]
+  },
+  {
+    id: 'personalisation',
+    text: 'Does your onboarding adapt based on the user\'s role, goal, or use case?',
+    sub: 'Segmented or personalised paths.',
+    options: [
+      { label: 'Yes, multiple tailored paths', score: 10 },
+      { label: 'Partially — some segmentation', score: 5 },
+      { label: 'One-size-fits-all flow', score: 1 },
+      { label: 'No onboarding path at all', score: 0 },
+    ]
+  },
+  {
+    id: 'human_touchpoint',
+    text: 'Is there a human touchpoint available during onboarding for higher-value signups?',
+    sub: 'Live chat, onboarding call, or CSM assignment.',
+    options: [
+      { label: 'Yes, proactive outreach for key segments', score: 10 },
+      { label: 'Yes, live chat or chatbot available', score: 6 },
+      { label: 'Only reactive support (help docs)', score: 3 },
+      { label: 'No human touchpoint', score: 0 },
+    ]
+  },
+  {
+    id: 'ab_testing',
+    text: 'Do you actively A/B test or iterate on your onboarding flow?',
+    sub: 'Structured experimentation to improve conversion.',
+    options: [
+      { label: 'Yes, regularly with documented learnings', score: 10 },
+      { label: 'Occasionally, informal tests', score: 5 },
+      { label: 'Rarely, more gut-feel changes', score: 2 },
+      { label: 'Never tested onboarding', score: 0 },
+    ]
+  },
+];
+
+const fixes = {
+  time_to_value: [
+    '<strong>Compress your time-to-value.</strong> Map the shortest path to the aha moment and ruthlessly remove every step that doesn\'t contribute to it. Most products can reduce this by 60%.',
+    '<strong>Redefine your aha moment.</strong> If it takes hours or days, you haven\'t found the real one yet. Interview 10 churned users to identify where the value "clicked" — or didn\'t.',
+  ],
+  signup_steps: [
+    '<strong>Slash your signup friction.</strong> Every extra field kills conversion. Move non-critical questions (role, team size, use case) to post-signup, inside the product.',
+    '<strong>Enable social/SSO login.</strong> Google/GitHub login alone can increase signup completion by 20–40% and immediately signals trust.',
+  ],
+  checklist: [
+    '<strong>Add a quick-win onboarding checklist.</strong> A 5-item checklist with a visible progress bar is one of the highest-leverage onboarding tactics. Intercom, Notion, and Linear all use it for a reason.',
+    '<strong>Celebrate checklist completion.</strong> Micro-rewards (confetti, a congratulations screen) at checklist completion boost satisfaction and set a positive first impression.',
+  ],
+  email_sequences: [
+    '<strong>Build behaviour-triggered email sequences.</strong> At minimum: welcome email, "did you complete X?" if they haven\'t hit the activation event in 24h, and a check-in at day 7. These alone can lift activation 15–25%.',
+    '<strong>Send fewer, smarter emails.</strong> One personalised email based on what a user actually did beats six generic drip emails. Segment by activation stage.',
+  ],
+  empty_states: [
+    '<strong>Redesign your empty states.</strong> These are your highest-leverage screens. Add sample data, starter templates, or a "Set up in 2 minutes" CTA. Never leave a user staring at a blank canvas.',
+    '<strong>Add contextual in-app guidance.</strong> First-time users need hand-holding. Use product tours or contextual tooltips on the 3–4 key actions that predict activation.',
+  ],
+  activation_tracking: [
+    '<strong>Define and instrument your activation event today.</strong> Pick one action that best predicts 90-day retention. Track its weekly completion rate and own that number as a core metric.',
+    '<strong>Build an activation dashboard.</strong> Visibility changes behaviour. If your team can see activation rates in real time, they will optimise for it.',
+  ],
+  drop_off: [
+    '<strong>Instrument your onboarding funnel immediately.</strong> Use Mixpanel, Amplitude, or even Segment + a simple dashboard. You cannot fix what you cannot see.',
+    '<strong>Run a session recording audit.</strong> Watch 20 recordings of new users (Hotjar, FullStory). You\'ll identify 80% of drop-off causes in a single afternoon.',
+  ],
+  personalisation: [
+    '<strong>Add a use-case question at signup.</strong> One question ("What brings you here today?") lets you route users to relevant templates, tutorials, and empty states — dramatically improving relevance.',
+    '<strong>Build role-based onboarding paths.</strong> A developer and a marketing manager need completely different first experiences. Even two paths are infinitely better than one generic flow.',
+  ],
+  human_touchpoint: [
+    '<strong>Add proactive live chat during onboarding.</strong> An automated "Need help getting set up?" message after 5 minutes of inactivity on a key screen can save dozens of would-be churners per week.',
+    '<strong>Offer an onboarding call for ICP accounts.</strong> For accounts above a certain company size or intent score, a 20-minute setup call creates advocates and surfaces friction you didn\'t know existed.',
+  ],
+  ab_testing: [
+    '<strong>Start a structured onboarding experiment programme.</strong> Pick one metric (activation rate), one hypothesis, and run your first A/B test this month. Document the result even if it fails.',
+    '<strong>Implement a continuous discovery cadence.</strong> Monthly user interviews with new signups + quarterly funnel reviews will surface more improvements than any A/B test framework alone.',
+  ],
+};
+
+let current = 0;
+let answers = {};
+
+function startAudit() {
+  showScreen('screen-quiz');
+  renderQuestion(0);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    setTimeout(() => { if (!s.classList.contains('active')) s.style.display = 'none'; }, 400);
+  });
+  const target = document.getElementById(id);
+  target.style.display = 'block';
+  requestAnimationFrame(() => requestAnimationFrame(() => target.classList.add('active')));
+}
+
+function renderQuestion(index) {
+  const q = questions[index];
+  const card = document.getElementById('question-card');
+
+  document.getElementById('q-counter').textContent = `Q${index + 1} of 10`;
+  document.getElementById('progress-fill').style.width = `${((index + 1) / 10) * 100}%`;
+  document.getElementById('progress-label').textContent = `${index + 1} / 10`;
+  document.getElementById('q-num').textContent = `Question ${String(index + 1).padStart(2, '0')}`;
+  document.getElementById('q-text').innerHTML = q.text + (q.sub ? `<div class="q-sub">${q.sub}</div>` : '');
+
+  const container = document.getElementById('q-options');
+  container.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[q.id] === i ? ' selected' : '');
+    div.innerHTML = `<div class="opt-radio"></div><div class="opt-label">${opt.label}</div>`;
+    div.addEventListener('click', () => selectOption(q.id, i, div));
+    container.appendChild(div);
+  });
+
+  const hasAnswer = answers[q.id] !== undefined;
+  document.getElementById('btn-next').disabled = !hasAnswer;
+  document.getElementById('btn-back').style.visibility = index === 0 ? 'hidden' : 'visible';
+
+  card.classList.remove('q-exit');
+  card.classList.add('q-enter');
+  setTimeout(() => card.classList.remove('q-enter'), 350);
+}
+
+function selectOption(qId, index, el) {
+  answers[qId] = index;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQuestion() {
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion(current);
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion(current);
+  }
+}
+
+function showResults() {
+  const totalMax = questions.length * 10;
+  let totalScore = 0;
+  const weakAreas = [];
+
+  questions.forEach(q => {
+    const selectedIdx = answers[q.id] ?? 0;
+    const qScore = q.options[selectedIdx].score;
+    totalScore += qScore;
+    if (qScore < 7) {
+      weakAreas.push({ id: q.id, score: qScore });
+    }
+  });
+
+  const arcScore = Math.round((totalScore / totalMax) * 100);
+
+  weakAreas.sort((a, b) => a.score - b.score);
+
+  // Pick top 5 fixes from weakest areas
+  const topFixes = [];
+  const seen = new Set();
+
+  for (const area of weakAreas) {
+    if (topFixes.length >= 5) break;
+    const candidates = fixes[area.id] || [];
+    for (const fix of candidates) {
+      if (!seen.has(fix) && topFixes.length < 5) {
+        topFixes.push(fix);
+        seen.add(fix);
+      }
+    }
+  }
+
+  // Fallback: fill remaining from all areas
+  if (topFixes.length < 5) {
+    for (const q of questions) {
+      if (topFixes.length >= 5) break;
+      const candidates = fixes[q.id] || [];
+      for (const fix of candidates) {
+        if (!seen.has(fix) && topFixes.length < 5) {
+          topFixes.push(fix);
+          seen.add(fix);
+        }
+      }
+    }
+  }
+
+  // Score tiers
+  let tier, titleText, subtitleText, colorClass, ringClass;
+  if (arcScore < 30) {
+    tier = 'Critical'; titleText = 'Your onboarding is leaking revenue.';
+    subtitleText = 'Most signups are likely churning before they find value. Start with the fixes below immediately.';
+    colorClass = 'score-poor'; ringClass = 'ring-poor';
+  } else if (arcScore < 55) {
+    tier = 'Developing'; titleText = 'There\'s significant room to grow.';
+    subtitleText = 'You have the foundation, but structural gaps are costing you activations every day.';
+    colorClass = 'score-fair'; ringClass = 'ring-fair';
+  } else if (arcScore < 75) {
+    tier = 'Solid'; titleText = 'Your onboarding is above average.';
+    subtitleText = 'Good fundamentals in place. Focused improvements in the areas below will meaningfully move your metrics.';
+    colorClass = 'score-good'; ringClass = 'ring-good';
+  } else {
+    tier = 'Exceptional'; titleText = 'World-class onboarding.';
+    subtitleText = 'You\'re in the top tier. The marginal gains below can push activation from great to compounding.';
+    colorClass = 'score-great'; ringClass = 'ring-great';
+  }
+
+  document.getElementById('score-badge').textContent = tier;
+  document.getElementById('result-title').textContent = titleText;
+  document.getElementById('result-subtitle').textContent = subtitleText;
+
+  const scoreEl = document.getElementById('score-display');
+  scoreEl.className = 'score-number ' + colorClass;
+
+  const ringEl = document.getElementById('ring-fill');
+  ringEl.className = 'ring-fill ' + ringClass;
+
+  const fixesList = document.getElementById('fixes-list');
+  fixesList.innerHTML = '';
+  topFixes.forEach((fix, i) => {
+    const item = document.createElement('div');
+    item.className = 'fix-item';
+    item.innerHTML = `<div class="fix-icon">0${i + 1}</div><div class="fix-text">${fix}</div>`;
+    item.style.animationDelay = `${0.8 + i * 0.1}s`;
+    fixesList.appendChild(item);
+  });
+
+  showScreen('screen-result');
+
+  // Animate score counter
+  setTimeout(() => {
+    let count = 0;
+    const duration = 1600;
+    const steps = 60;
+    const increment = arcScore / steps;
+    const interval = duration / steps;
+
+    const timer = setInterval(() => {
+      count = Math.min(count + increment, arcScore);
+      scoreEl.textContent = Math.round(count);
+      if (count >= arcScore) clearInterval(timer);
+    }, interval);
+
+    // Animate ring
+    const circumference = 502;
+    const offset = circumference - (arcScore / 100) * circumference;
+    ringEl.style.strokeDashoffset = offset;
+
+    // Animate fix items
+    document.querySelectorAll('.fix-item').forEach((item, i) => {
+      setTimeout(() => {
+        item.style.opacity = '1';
+        item.style.transform = 'translateY(0)';
+        item.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+      }, 900 + i * 120);
+    });
+  }, 300);
+}
+
+function restartAudit() {
+  current = 0;
+  answers = {};
+  document.getElementById('ring-fill').style.strokeDashoffset = 502;
+  showScreen('screen-intro');
+}
+</script>
+</body>
+</html>
